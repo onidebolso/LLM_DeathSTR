@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080e15">
+<title>Central de Entregas — Guia de Death Stranding</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --fundo: #080e15;
+    --fundo-suave: #0c151e;
+    --superficie: #101c27;
+    --superficie-clara: #142431;
+    --linha: #263b4a;
+    --linha-suave: rgba(149, 183, 199, .13);
+    --texto: #edf6fa;
+    --muted: #9aafbd;
+    --apagado: #68808f;
+    --neon: #61e5f2;
+    --neon-escuro: #1aaac1;
+    --azul: #317fc5;
+    --alerta: #ffc66d;
+    --perigo: #ff7584;
+    --raio: 18px;
+    --sombra: 0 24px 70px rgba(0, 0, 0, .28);
+  }
+
+  * { box-sizing: border-box; }
+  html { min-width: 320px; background: var(--fundo); scroll-behavior: smooth; }
+  body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    color: var(--texto);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background:
+      radial-gradient(ellipse at 82% 4%, rgba(32, 113, 145, .14), transparent 34rem),
+      radial-gradient(ellipse at 4% 28%, rgba(34, 81, 115, .12), transparent 38rem),
+      var(--fundo);
+  }
+  button, textarea, select { font: inherit; }
+  button, select { -webkit-tap-highlight-color: transparent; }
+  button:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--neon);
+    outline-offset: 3px;
+  }
+
+  .topbar {
+    position: relative;
+    z-index: 1;
+    border-bottom: 1px solid var(--linha-suave);
+    background: rgba(8, 14, 21, .86);
+    backdrop-filter: blur(16px);
+  }
+  .topbar-inner {
+    width: min(1240px, calc(100% - 56px));
+    min-height: 72px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(97, 229, 242, .38);
+    border-radius: 12px;
+    color: var(--neon);
+    background: linear-gradient(145deg, rgba(97, 229, 242, .13), rgba(49, 127, 197, .06));
+    box-shadow: inset 0 0 18px rgba(97, 229, 242, .06);
+  }
+  .brand-mark svg { width: 22px; height: 22px; }
+  .brand-name { font-size: 14px; font-weight: 800; letter-spacing: .14em; }
+  .brand-subtitle { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+  .top-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--neon);
+    box-shadow: 0 0 12px rgba(97, 229, 242, .7);
+  }
+
+  main { width: min(1240px, calc(100% - 56px)); margin: 0 auto; padding: 38px 0 56px; }
+  .hero {
+    min-height: 314px;
+    display: grid;
+    grid-template-columns: minmax(0, .94fr) minmax(390px, 1.06fr);
+    gap: clamp(24px, 5vw, 72px);
+    align-items: center;
+    margin-bottom: 28px;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 16px;
+    color: var(--neon);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .19em;
+    text-transform: uppercase;
+  }
+  .eyebrow::before { width: 24px; height: 1px; content: ""; background: var(--neon); }
+  h1 {
+    max-width: 600px;
+    margin: 0;
+    font-size: clamp(34px, 4.5vw, 58px);
+    font-weight: 650;
+    letter-spacing: -.055em;
+    line-height: 1.04;
+  }
+  h1 span { color: var(--neon); }
+  .hero-copy {
+    max-width: 520px;
+    margin: 18px 0 0;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.75;
+  }
+  .hero-note {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 20px;
+    color: #b6c8d1;
+    font-size: 11px;
+  }
+  .hero-note svg { flex: 0 0 auto; width: 16px; height: 16px; color: var(--neon); }
+
+  .map-visual {
+    position: relative;
+    min-height: 286px;
+    overflow: hidden;
+    border: 1px solid rgba(97, 229, 242, .21);
+    border-radius: 20px;
+    background:
+      linear-gradient(135deg, rgba(18, 50, 66, .72), rgba(12, 24, 35, .9) 54%, rgba(14, 32, 45, .94)),
+      var(--superficie);
+    box-shadow: var(--sombra), inset 0 0 60px rgba(49, 127, 197, .08);
+  }
+  .map-visual::before, .map-visual::after {
+    position: absolute;
+    z-index: 1;
+    content: "";
+    pointer-events: none;
+  }
+  .map-visual::before {
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(138, 189, 202, .055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(138, 189, 202, .055) 1px, transparent 1px);
+    background-size: 36px 36px;
+    mask-image: linear-gradient(105deg, transparent 2%, black 70%);
+  }
+  .map-visual::after {
+    right: -15%;
+    bottom: -73%;
+    width: 85%;
+    aspect-ratio: 1;
+    border: 1px solid rgba(97, 229, 242, .1);
+    border-radius: 50%;
+    box-shadow: 0 0 0 22px rgba(97, 229, 242, .025), 0 0 0 44px rgba(97, 229, 242, .025);
+  }
+  .map-caption {
+    position: absolute;
+    z-index: 2;
+    top: 17px;
+    left: 19px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #b7cbd4;
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: .15em;
+  }
+  .map-caption span { color: var(--neon); }
+  .map-svg { position: absolute; inset: 23px 0 0; width: 100%; height: calc(100% - 23px); }
+  .map-visual figcaption {
+    position: absolute;
+    z-index: 2;
+    right: 15px;
+    bottom: 12px;
+    color: #89a0ad;
+    font-size: 9px;
+    letter-spacing: .04em;
+  }
+  .map-legend {
+    position: absolute;
+    z-index: 2;
+    left: 19px;
+    bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #d3e2e8;
+    font-size: 10px;
+  }
+  .legend-line { width: 25px; height: 0; border-top: 2px dashed var(--neon); }
+
+  .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 292px; gap: 20px; align-items: start; }
+  .chat-panel, .side-card {
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+    background: linear-gradient(145deg, rgba(18, 31, 43, .97), rgba(13, 23, 33, .98));
+    box-shadow: var(--sombra);
+  }
+  .chat-panel { min-width: 0; overflow: hidden; }
+  .panel-head {
+    min-height: 75px;
+    padding: 17px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    border-bottom: 1px solid var(--linha-suave);
+  }
+  .panel-heading { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .guide-avatar {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    color: var(--neon);
+    background: rgba(97, 229, 242, .09);
+    border: 1px solid rgba(97, 229, 242, .2);
+  }
+  .guide-avatar svg { width: 20px; height: 20px; }
+  .panel-title { margin: 0; font-size: 14px; font-weight: 700; }
+  .panel-subtitle { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+  .live-badge {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 10px;
+    border: 1px solid rgba(97, 229, 242, .2);
+    border-radius: 99px;
+    color: #b8dce2;
+    background: rgba(97, 229, 242, .06);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .1em;
+  }
+  .live-badge .status-dot { width: 6px; height: 6px; }
+  #conversa {
+    min-height: 265px;
+    max-height: 440px;
+    overflow-y: auto;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scrollbar-color: #355365 transparent;
+    scrollbar-width: thin;
+  }
+  .msg {
+    max-width: min(88%, 680px);
+    padding: 13px 15px;
+    border: 1px solid var(--linha-suave);
+    border-radius: 4px 15px 15px 15px;
+    color: #e2edf1;
+    background: #142431;
+    font-size: 13px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  .msg.eu {
+    align-self: flex-end;
+    border-color: rgba(97, 229, 242, .23);
+    border-radius: 15px 4px 15px 15px;
+    color: #eafcff;
+    background: linear-gradient(140deg, rgba(26, 107, 130, .72), rgba(25, 70, 96, .85));
+  }
+  .msg.ia { align-self: flex-start; }
+  .etiquetas { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 7px; }
+  .tag {
+    padding: 3px 8px;
+    border: 1px solid rgba(97, 229, 242, .24);
+    border-radius: 99px;
+    color: #a7eaf0;
+    background: rgba(97, 229, 242, .08);
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: .04em;
+  }
+  .tag.alto { color: #ffd2d4; border-color: rgba(255, 117, 132, .34); background: rgba(255, 117, 132, .1); }
+  .resumo { margin: 0 0 7px; color: var(--apagado); font-size: 10px; }
+  .welcome-label {
+    margin: 0 0 5px;
+    color: var(--neon);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+  .quick-prompts {
+    padding: 0 22px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .suggestion {
+    min-height: 34px;
+    padding: 7px 11px;
+    border: 1px solid #2e4655;
+    border-radius: 99px;
+    color: #b9ccd4;
+    background: #101c27;
+    font-size: 10px;
+    cursor: pointer;
+    transition: border-color .16s ease, color .16s ease, background .16s ease;
+  }
+  .suggestion:hover { border-color: var(--neon-escuro); color: var(--neon); background: rgba(97, 229, 242, .06); }
+
+  form { padding: 0 22px 20px; }
+  .form-label {
+    display: block;
+    margin-bottom: 8px;
+    color: #c4d5dc;
+    font-size: 11px;
+    font-weight: 650;
+  }
+  .form-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+  .select-wrap { position: relative; }
+  select, textarea {
+    width: 100%;
+    border: 1px solid #314958;
+    border-radius: 11px;
+    color: var(--texto);
+    background: #0b151e;
+  }
+  select {
+    min-height: 44px;
+    padding: 0 36px 0 12px;
+    appearance: none;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .select-wrap::after {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    width: 7px;
+    height: 7px;
+    border-right: 1px solid var(--neon);
+    border-bottom: 1px solid var(--neon);
+    content: "";
+    pointer-events: none;
+    transform: translateY(-70%) rotate(45deg);
+  }
+  .input-wrap { position: relative; margin-top: 12px; }
+  textarea {
+    min-height: 94px;
+    padding: 13px 14px 30px;
+    resize: vertical;
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  textarea::placeholder { color: #718794; }
+  .char-count {
+    position: absolute;
+    right: 12px;
+    bottom: 10px;
+    color: var(--apagado);
+    font-size: 10px;
+    pointer-events: none;
+  }
+  .form-foot {
+    margin-top: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .privacy-note { max-width: 390px; margin: 0; color: var(--apagado); font-size: 10px; line-height: 1.5; }
+  .send-button {
+    min-height: 42px;
+    flex: 0 0 auto;
+    padding: 0 17px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    border: 1px solid rgba(97, 229, 242, .54);
+    border-radius: 11px;
+    color: #051218;
+    background: linear-gradient(120deg, #7aebf3, #4bc9df);
+    box-shadow: 0 5px 20px rgba(54, 188, 208, .15);
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform .16s ease, filter .16s ease, box-shadow .16s ease;
+  }
+  .send-button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 8px 26px rgba(54, 188, 208, .25); }
+  .send-button:disabled { opacity: .58; cursor: wait; }
+  .send-button svg { width: 15px; height: 15px; }
+  .side-column { display: grid; gap: 14px; }
+  .side-card { padding: 18px; }
+  .side-eyebrow { margin: 0 0 10px; color: var(--neon); font-size: 9px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+  .side-title { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: -.02em; }
+  .side-copy { margin: 9px 0 0; color: var(--muted); font-size: 11px; line-height: 1.65; }
+  .steps { margin: 18px 0 0; padding: 0; list-style: none; }
+  .steps li { position: relative; min-height: 48px; padding: 0 0 14px 34px; color: #b9c9d0; font-size: 11px; line-height: 1.5; }
+  .steps li:last-child { min-height: 26px; padding-bottom: 0; }
+  .steps li:not(:last-child)::after {
+    position: absolute;
+    top: 25px;
+    bottom: 0;
+    left: 12px;
+    border-left: 1px dashed #3b6978;
+    content: "";
+  }
+  .step-number {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 25px;
+    height: 25px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(97, 229, 242, .26);
+    border-radius: 8px;
+    color: var(--neon);
+    background: rgba(97, 229, 242, .06);
+    font-size: 9px;
+    font-weight: 800;
+  }
+  .topics { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .topic {
+    padding: 6px 8px;
+    border: 1px solid #2a404e;
+    border-radius: 7px;
+    color: #a9bdc7;
+    background: rgba(7, 15, 22, .45);
+    font-size: 9px;
+  }
+  .notice-card { display: flex; gap: 11px; border-color: rgba(255, 198, 109, .19); background: linear-gradient(140deg, rgba(53, 44, 31, .46), rgba(17, 26, 34, .94)); }
+  .notice-icon {
+    width: 26px;
+    height: 26px;
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    color: var(--alerta);
+    background: rgba(255, 198, 109, .1);
+  }
+  .notice-icon svg { width: 15px; height: 15px; }
+  .notice-text { margin: 0; color: #bbbdba; font-size: 10px; line-height: 1.6; }
+  .notice-text strong { color: #f0d7ae; font-weight: 650; }
+  .tokens { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--linha-suave); color: var(--apagado); font-size: 9px; }
+  footer {
+    width: min(1240px, calc(100% - 56px));
+    margin: 0 auto;
+    padding: 0 0 22px;
+    color: #667d8b;
+    font-size: 10px;
+    line-height: 1.6;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+
+  @media (max-width: 980px) {
+    .hero { grid-template-columns: minmax(0, 1fr) minmax(310px, .9fr); gap: 26px; }
+    .workspace { grid-template-columns: minmax(0, 1fr); }
+    .side-column { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+    .notice-card { align-self: stretch; }
+  }
+  @media (max-width: 680px) {
+    .topbar-inner, main, footer { width: min(100% - 32px, 560px); }
+    .topbar-inner { min-height: 62px; }
+    .top-status { font-size: 10px; }
+    main { padding-top: 26px; padding-bottom: 36px; }
+    .hero { grid-template-columns: minmax(0, 1fr); gap: 22px; margin-bottom: 19px; }
+    h1 { max-width: 500px; font-size: clamp(37px, 10vw, 52px); }
+    .hero-copy { margin-top: 14px; font-size: 13px; }
+    .hero-note { margin-top: 14px; font-size: 10px; }
+    .map-visual { min-height: 224px; }
+    .map-svg { inset: 19px 0 0; height: calc(100% - 19px); }
+    .side-column { grid-template-columns: minmax(0, 1fr); }
+    #conversa { min-height: 230px; max-height: 390px; padding: 17px; }
+    .panel-head { min-height: 68px; padding: 14px 16px; }
+    .quick-prompts { padding: 0 16px 16px; }
+    form { padding: 0 16px 16px; }
+    .form-row { grid-template-columns: minmax(0, 1fr); }
+    .form-foot { align-items: stretch; flex-direction: column; }
+    .send-button { width: 100%; min-height: 46px; }
+    .privacy-note { max-width: none; }
+    .msg { max-width: 94%; }
+  }
+  @media (max-width: 390px) {
+    .topbar-inner, main, footer { width: calc(100% - 24px); }
+    .brand { gap: 9px; }
+    .brand-name { font-size: 12px; }
+    .brand-subtitle { font-size: 8px; }
+    .top-status { gap: 6px; font-size: 9px; }
+    .live-badge { padding: 6px 7px; font-size: 8px; }
+    .map-visual figcaption { max-width: 145px; text-align: right; line-height: 1.4; }
+    .panel-head { gap: 8px; }
+    .guide-avatar { width: 34px; height: 34px; }
+    .panel-title { font-size: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand" aria-label="Central de Entregas">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M4 17.5 9.2 6l3.1 6 2.2-3.5L20 17.5H4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M5 19.5h14M8 15.5h8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          <circle cx="12.3" cy="12" r="1.2" fill="currentColor"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">PORTER<span style="color:var(--neon)"> //</span> GUIDE</div>
+        <span class="brand-subtitle">Central de entregas</span>
+      </div>
+    </div>
+    <div class="top-status"><span class="status-dot" aria-hidden="true"></span> Guia de campo independente</div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="titulo">
+    <div class="hero-text">
+      <p class="eyebrow">Central de navegação</p>
+      <h1 id="titulo">Conecte pontos.<br><span>Encontre seu caminho.</span></h1>
+      <p class="hero-copy">
+        Um guia para ajudar no planejamento de entregas, leitura do terreno e identificação de ameaças em Death Stranding 1 e 2.
+      </p>
+      <div class="hero-note">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3.5 19 6v5.2c0 4.5-2.9 7.6-7 9.3-4.1-1.7-7-4.8-7-9.3V6l7-2.5Z" stroke="currentColor" stroke-width="1.5"/>
+          <path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Respostas baseadas em guias próprios, sem inventar rotas específicas.
+      </div>
+    </div>
+
+    <figure class="map-visual" aria-label="Ilustração conceitual original de relevo e rota entre dois pontos">
+      <div class="map-caption"><span>◇</span> VISUAL CONCEITUAL <span>//</span> ROTA 01</div>
+      <svg class="map-svg" viewBox="0 0 620 330" role="img" aria-labelledby="map-title map-desc" preserveAspectRatio="xMidYMid slice">
+        <title id="map-title">Rota conceitual entre dois pontos</title>
+        <desc id="map-desc">Ilustração abstrata original com curvas de nível, um caminho luminoso e dois pontos conectados. Não representa o mapa oficial do jogo.</desc>
+        <defs>
+          <linearGradient id="routeGlow" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#57d8eb" stop-opacity=".18"/>
+            <stop offset=".48" stop-color="#8cf6ff"/>
+            <stop offset="1" stop-color="#57d8eb" stop-opacity=".26"/>
+          </linearGradient>
+          <radialGradient id="terrainGlow">
+            <stop offset="0" stop-color="#327b8b" stop-opacity=".24"/>
+            <stop offset="1" stop-color="#327b8b" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%">
+            <feGaussianBlur stdDeviation="7" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <ellipse cx="340" cy="160" rx="250" ry="155" fill="url(#terrainGlow)"/>
+        <g fill="none" stroke="#8eb5c0" stroke-opacity=".16" stroke-width="1">
+          <path d="M-30 85C25 28 91 35 123 70s35 73 84 80 91-25 127-63 95-59 151-32 78 71 153 38"/>
+          <path d="M-34 102C21 47 83 52 113 83s39 67 90 77 91-24 128-58 93-52 144-26 82 66 155 32"/>
+          <path d="M-39 121c50-52 111-53 143-24s42 63 94 74 94-22 130-52 88-45 138-20 83 60 158 24"/>
+          <path d="M-32 147c44-43 98-47 136-21s48 58 99 68 94-14 129-42 85-39 133-17 84 52 155 16"/>
+          <path d="M-37 172c42-36 88-42 127-19s51 51 102 59 92-10 129-34 80-31 125-14 82 43 154 11"/>
+          <path d="M-31 202c39-30 82-35 121-15s54 42 103 48 94-7 132-28 78-25 120-11 84 34 153 7"/>
+          <path d="M-33 233c35-25 75-28 113-12s55 33 104 37 93-4 132-21 75-20 116-9 82 25 153 4"/>
+          <path d="M60 315c12-37 47-55 82-45s53 34 90 28 58-43 92-53 76 9 90 41 39 47 81 28 52-59 95-66"/>
+          <path d="M90 321c13-28 39-41 67-33s48 29 78 24 52-34 83-42 63 8 77 34 36 39 68 23 43-47 78-53"/>
+          <path d="M126 329c12-20 32-29 53-23s39 22 63 18 45-25 68-31 48 7 60 25 29 31 52 19 34-36 59-40"/>
+        </g>
+        <g fill="none" stroke="#71b4c4" stroke-opacity=".2" stroke-width="1">
+          <path d="M484-4c-44 37-54 70-32 99s62 37 69 70-24 58-66 66-66 34-59 71 45 46 69 60"/>
+          <path d="M506-10c-39 36-48 66-28 91s56 35 62 64-23 51-61 60-59 31-53 65 39 42 60 55"/>
+          <path d="M529-14c-34 33-42 60-24 83s50 32 56 58-21 46-55 54-53 29-48 59 35 37 54 48"/>
+        </g>
+        <path d="M80 237C132 219 154 169 214 177s76 76 132 58 75-99 124-96 37 55 81 48" fill="none" stroke="#3ad6ea" stroke-opacity=".15" stroke-width="13" filter="url(#softGlow)"/>
+        <path d="M80 237C132 219 154 169 214 177s76 76 132 58 75-99 124-96 37 55 81 48" fill="none" stroke="url(#routeGlow)" stroke-width="2.4" stroke-dasharray="4 7" stroke-linecap="round"/>
+        <g transform="translate(80 237)">
+          <circle r="13" fill="#61e5f2" fill-opacity=".09" stroke="#61e5f2" stroke-opacity=".42"/>
+          <circle r="5" fill="#a8f8ff" filter="url(#softGlow)"/>
+          <circle r="2" fill="#fff"/>
+        </g>
+        <g transform="translate(531 187)">
+          <circle r="15" fill="#61e5f2" fill-opacity=".08" stroke="#61e5f2" stroke-opacity=".56"/>
+          <circle r="7" fill="#61e5f2" fill-opacity=".2" stroke="#8cf6ff" stroke-width="1.3"/>
+          <circle r="2.5" fill="#fff"/>
+        </g>
+        <g fill="#aecbd3" font-family="system-ui, sans-serif" font-size="9" letter-spacing="1.5">
+          <text x="64" y="265">ORIGEM</text>
+          <text x="510" y="218">DESTINO</text>
+        </g>
+        <g fill="#8bb4c0" font-family="system-ui, sans-serif" font-size="8" opacity=".8">
+          <text x="285" y="213">TRAJETO SUGERIDO</text>
+          <text x="414" y="92">+ 142 m</text>
+          <text x="154" y="123">TERRENO</text>
+        </g>
+        <g stroke="#86b4c1" stroke-opacity=".45" fill="none">
+          <path d="M34 34h17M42.5 25.5v17"/>
+          <circle cx="574" cy="54" r="11"/>
+          <path d="M574 47v14M567 54h14"/>
+        </g>
+      </svg>
+      <div class="map-legend"><span class="legend-line" aria-hidden="true"></span> Trajeto conceitual</div>
+      <figcaption>Arte original · não representa o mapa oficial</figcaption>
+    </figure>
+  </section>
+
+  <section class="workspace" aria-label="Assistente de entregas">
+    <section class="chat-panel" aria-labelledby="chat-title">
+      <div class="panel-head">
+        <div class="panel-heading">
+          <div class="guide-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M4 18.5V6.8a1.8 1.8 0 0 1 1.8-1.8h12.4A1.8 1.8 0 0 1 20 6.8v10.4a1.8 1.8 0 0 1-1.8 1.8H4Z" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M7.5 9h9M7.5 12h6.5M7.5 15h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="17.2" cy="15.3" r="1.4" fill="currentColor"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="panel-title" id="chat-title">Fale com o guia</h2>
+            <p class="panel-subtitle" id="jogo-atual">Pronto para planejar sua próxima entrega</p>
+          </div>
+        </div>
+        <div class="live-badge"><span class="status-dot" aria-hidden="true"></span> GUIA ATIVO</div>
+      </div>
+
+      <div id="conversa" aria-live="polite" aria-relevant="additions text">
+        <div class="msg ia">
+          <div class="welcome-label">Guia de campo</div>
+          Olá, porter. Me conte para onde você vai e o que aparece no caminho. Posso ajudar com terreno, ameaças e proteção da carga.
+        </div>
+      </div>
+      <div class="quick-prompts" id="atalhos" aria-label="Sugestões de pergunta">
+        <button class="suggestion" type="button" data-prompt="Como atravessar um rio com carga pesada?">⌁　Terreno e rios</button>
+        <button class="suggestion" type="button" data-prompt="Como me preparar para uma área com BTs?">◉　Ameaças na rota</button>
+        <button class="suggestion" type="button" data-prompt="Como proteger a carga durante uma entrega?">▤　Proteger a carga</button>
+      </div>
+
+      <form id="form">
+        <label class="form-label" for="jogo">Jogo da sua entrega</label>
+        <div class="form-row">
+          <div class="select-wrap">
+            <select id="jogo" name="jogo">
+              <option value="ds1">Death Stranding</option>
+              <option value="ds2">Death Stranding 2: On the Beach</option>
+            </select>
+          </div>
+        </div>
+        <div class="input-wrap">
+          <label class="sr-only" for="texto">Escreva sua dúvida</label>
+          <textarea id="texto" rows="3" maxlength="1000" placeholder="Ex.: Saio de [origem] para [destino]. O mapa mostra um rio e estou levando carga pesada..." required></textarea>
+          <span class="char-count" id="contador">0 / 1000</span>
+        </div>
+        <div class="form-foot">
+          <p class="privacy-note">Para uma orientação de rota, inclua origem, destino e condições visíveis no seu mapa.</p>
+          <button class="send-button" id="enviar" type="submit">
+            Consultar guia
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <aside class="side-column" aria-label="Informações do guia">
+      <section class="side-card">
+        <p class="side-eyebrow">Planejamento de rota</p>
+        <h2 class="side-title">Cada entrega começa com informação.</h2>
+        <p class="side-copy">Conte o que você já sabe. O guia cruza sua dúvida com a base do jogo selecionado.</p>
+        <ol class="steps">
+          <li><span class="step-number">01</span>Escolha o jogo e conte sua dúvida.</li>
+          <li><span class="step-number">02</span>Para rotas, informe origem e destino.</li>
+          <li><span class="step-number">03</span>Descreva terreno, ameaças ou carga.</li>
+        </ol>
+        <div class="topics" aria-label="Temas atendidos">
+          <span class="topic">ROTAS</span>
+          <span class="topic">TERRENO</span>
+          <span class="topic">AMEAÇAS</span>
+          <span class="topic">CARGA</span>
+        </div>
+      </section>
+      <section class="side-card notice-card">
+        <div class="notice-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 3.5 21 20H3l9-16.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M12 9v4.5M12 17h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <p class="notice-text"><strong>Guia independente.</strong> Não acessa seu jogo nem o mapa em tempo real. Confirme as condições diretamente no jogo antes de partir.</p>
+      </section>
+    </aside>
+  </section>
+</main>
+
+<footer>
+  Aplicação acadêmica independente, sem afiliação com os criadores ou distribuidores dos jogos. A ilustração é conceitual e original; não é um mapa oficial.
+</footer>
+
+<script>
+  const sessao = crypto.randomUUID();
+  const conversa = document.getElementById("conversa");
+  const form = document.getElementById("form");
+  const campo = document.getElementById("texto");
+  const jogo = document.getElementById("jogo");
+  const botao = document.getElementById("enviar");
+  const contador = document.getElementById("contador");
+  const atalhos = document.getElementById("atalhos");
+  const jogoAtual = document.getElementById("jogo-atual");
+
+  function adicionar(classe, texto) {
+    const div = document.createElement("div");
+    div.className = "msg " + classe;
+    div.textContent = texto;
+    conversa.appendChild(div);
+    div.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    return div;
+  }
+
+  function mostrarTokens(tokens) {
+    const valor = (n) => Number.isFinite(n) ? n : "?";
+    const total = Number.isFinite(tokens.total.entrada) && Number.isFinite(tokens.total.saida)
+      ? tokens.total.entrada + tokens.total.saida
+      : "?";
+    return `Tokens · triagem ${valor(tokens.triagem.entrada)}/${valor(tokens.triagem.saida)} entrada/saída · resposta ${valor(tokens.resposta.entrada)}/${valor(tokens.resposta.saida)} · total ${total}`;
+  }
+
+  jogo.addEventListener("change", () => {
+    jogoAtual.textContent = jogo.value === "ds1"
+      ? "Guia de campo · Death Stranding"
+      : "Guia de campo · Death Stranding 2";
+  });
+
+  campo.addEventListener("input", () => {
+    contador.textContent = `${campo.value.length} / 1000`;
+  });
+
+  atalhos.addEventListener("click", (evento) => {
+    const botaoAtalho = evento.target.closest("[data-prompt]");
+    if (!botaoAtalho) return;
+    campo.value = botaoAtalho.dataset.prompt;
+    campo.dispatchEvent(new Event("input"));
+    campo.focus();
+  });
+
+  form.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    const texto = campo.value.trim();
+    if (!texto) return;
+    adicionar("eu", texto);
+    campo.value = "";
+    contador.textContent = "0 / 1000";
+    atalhos.hidden = true;
+    botao.disabled = true;
+    botao.textContent = "Consultando...";
+    const aguarde = adicionar("ia", "Consultando o guia de campo...");
+
+    try {
+      const resposta = await fetch("/api/chamado", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessao, jogo: jogo.value, texto }),
+      });
+      const dados = await resposta.json();
+      aguarde.textContent = "";
+      if (!resposta.ok) { aguarde.textContent = dados.erro; return; }
+
+      const etiquetas = document.createElement("div");
+      etiquetas.className = "etiquetas";
+      for (const [valor, extra] of [
+        [dados.triagem.assunto, ""],
+        ["risco " + dados.triagem.risco, dados.triagem.risco === "alto" ? " alto" : ""],
+      ]) {
+        const tag = document.createElement("span");
+        tag.className = "tag" + extra;
+        tag.textContent = valor;
+        etiquetas.appendChild(tag);
+      }
+      const resumo = document.createElement("div");
+      resumo.className = "resumo";
+      resumo.textContent = dados.triagem.resumo;
+      const corpo = document.createElement("div");
+      corpo.textContent = dados.resposta;
+      const uso = document.createElement("div");
+      uso.className = "tokens";
+      uso.textContent = mostrarTokens(dados.tokens);
+      aguarde.append(etiquetas, resumo, corpo, uso);
+    } catch {
+      aguarde.textContent = "Não foi possível conectar ao servidor. Verifique se a aplicação está rodando.";
+    } finally {
+      botao.disabled = false;
+      botao.innerHTML = `Consultar guia
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`;
+      campo.focus();
+    }
+  });
+
+  campo.addEventListener("keydown", (evento) => {
+    if (evento.key === "Enter" && !evento.shiftKey) {
+      evento.preventDefault();
+      form.requestSubmit();
+    }
+  });
+</script>
+</body>
+</html>

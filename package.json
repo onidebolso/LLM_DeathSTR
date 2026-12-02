@@ -1,0 +1,14 @@
+{
+  "name": "guia-entregador-stranding",
+  "version": "1.0.0",
+  "description": "Guia de apoio a entregas em Death Stranding 1 e 2 com LLM e base de conhecimento",
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file=.env server.js",
+    "teste": "node testes.js",
+    "teste:llm": "node --env-file=.env testes.js --llm"
+  },
+  "engines": {
+    "node": ">=20.6"
+  }
+}
